@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Group order</title>
+<body style="font:16px system-ui;background:#1a0f0a;color:#fff4e6;max-width:520px;margin:auto;padding:16px">
+<h2>👥 Join the group order 🍕</h2><input id="al" placeholder="Your allergies: peanut, dairy"> <button id="go">Show dishes</button><p id="cart"></p><div id="list"></div>
+<script>
+const url='/api/group/'+new URLSearchParams(location.search).get('g');
+const show=c=>cart.textContent='🛒 '+(c.items.map(i=>i.quantity+' × '+i.name).join(', ')||'empty')+' · ₹'+c.total;
+go.onclick=async()=>{const r=await fetch(url+'?avoid='+al.value.replace(/\s/g,'')),j=await r.json();if(!r.ok)return alert(j.error);show(j.cart);list.replaceChildren();
+  for(const d of j.dishes){const b=document.createElement('button');b.textContent='➕ '+d.name+' ₹'+d.price;b.style.cssText='display:block;margin:6px 0;padding:10px';
+    b.onclick=async()=>{const r=await fetch(url,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({dish_id:d.dish_id})}),x=await r.json();r.ok?show(x):alert(x.error)};list.append(b)}};
+</script>

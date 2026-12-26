@@ -1,0 +1,17 @@
+{
+  "name": "twiggy-genie",
+  "type": "module",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env --import tsx src/server.ts",
+    "evals": "node --env-file-if-exists=.env --import tsx src/evals.ts",
+    "test": "tsx src/smoke.ts && tsx src/gate.test.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/google": "^3.0.156",
+    "@modelcontextprotocol/sdk": "^1",
+    "ai": "^6.0.352",
+    "express": "^5",
+    "tsx": "^4",
+    "zod": "^3"
+  }
+}

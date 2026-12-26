@@ -1,0 +1,97 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Twiggy · Ask Genie</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#1a0f0a;--card:#2a1a12;--ink:#fff4e6;--hot:#ff5a1f;--gold:#ffc145}
+*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;font:16px Outfit,system-ui,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
+#wall{position:fixed;inset:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));grid-auto-rows:220px;overflow:hidden;z-index:-2}
+#wall i{background:center/cover,linear-gradient(135deg,#7a2e0e,#c9701a)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(90deg,#1a0f0ae0,#1a0f0a66)}
+#wall{inset:-220px 0 0;gap:8px;animation:drift 30s ease-in-out infinite alternate}@keyframes drift{to{transform:translateY(200px)}}
+@media(prefers-reduced-motion:reduce){#wall{animation:none}}
+header{min-height:80vh;display:flex;flex-direction:column;justify-content:center}
+nav{position:sticky;top:0;z-index:5;background:#1a0f0acc;backdrop-filter:blur(12px);padding:14px 24px;font-weight:800;font-size:1.4rem;color:var(--gold)}
+#tiles{display:flex;gap:16px;overflow-x:auto}#tiles button{flex:0 0 150px;height:190px;border-radius:24px;display:flex;align-items:end;justify-content:center;font-size:1.2rem;text-shadow:0 2px 8px #000;border:2px solid #fff3}
+header,section{max-width:1080px;margin:auto;padding:16px}h1{font-size:clamp(2.2rem,7vw,4.5rem);margin:40px 0 8px;line-height:1}h1 b{color:var(--gold)}
+input,select,button{font:inherit;border:0;border-radius:99px;padding:11px 18px;margin:3px}button{background:var(--hot);color:#fff;font-weight:600;cursor:pointer}
+#chips button{background:#ffffff1c}#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+article{background:#2a1a12bf;backdrop-filter:blur(14px);border:1px solid #ffffff22;border-radius:22px;overflow:hidden;transition:.2s}article:hover{transform:translateY(-6px)}
+.pic{height:180px;display:grid;place-items:center;font-size:64px;background:center/cover,linear-gradient(135deg,#ff5a1f,#ffc145)}
+article div:last-child{padding:12px}small{display:block;opacity:.7}
+aside{position:fixed;right:12px;bottom:12px;width:min(390px,calc(100% - 24px));background:#fff8ef;color:#2a1a12;border-radius:22px;box-shadow:0 12px 40px #0009;padding:12px}
+aside summary{font-weight:800;cursor:pointer}#log{max-height:45vh;overflow:auto;white-space:pre-wrap}#f{display:flex}#t{flex:1;min-width:0;border:1px solid #0003}
+#cart{margin:8px 0;padding:8px;border-radius:12px;background:#ffc14533}
+h1{animation:pop .8s ease}@keyframes pop{from{opacity:0;transform:translateY(30px)}}
+button:hover{filter:brightness(1.15);transform:scale(1.04)}article strong{font-size:1.15rem;color:var(--gold)}
+#emo span{position:fixed;bottom:-60px;font-size:34px;z-index:-1;animation:up 18s linear infinite}@keyframes up{to{transform:translateY(-115vh) rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#emo{display:none}h1{animation:none}}
+</style>
+<dialog id="dlg" style="background:#fff8ef;color:#2a1a12;border:0;border-radius:24px;width:min(420px,92vw)"><h2>👤 My profile</h2>
+<p>📍 <span id="where"></span></p>Address<br><input id="addr2" style="width:100%">Diet<br><select id="diet2"><option>veg<option>jain<option>eggetarian<option>nonveg</select><br>Allergies<br><input id="al2" style="width:100%" placeholder="peanut, dairy">Budget ₹<br><input id="budget2" type="number">
+<h3>🧾 Orders</h3><div id="hist"></div><button id="save">Save</button><button id="share">👥 Group order link</button><button id="out">Log out</button><button id="close">Close</button></dialog>
+<div id="wall"></div><div id="emo"></div><nav>🍔 Twiggy <b style="color:#fff">Genie</b> 🧞<button id="me" hidden style="float:right;font-size:1rem">👤 Profile</button></nav>
+<header><h1>Hungry? 😋<br><b>Just ask Genie.</b></h1><p>Food that fits your diet, allergies and mood.</p>
+<form id="setup"><input id="email" type="email" placeholder="Email" required><input id="password" type="password" placeholder="Password (8+)" minlength="8" required><br>
+<input id="address" placeholder="Delivery address" minlength="3"><select id="city"><option>Hyderabad<option>Bengaluru<option>Mumbai<option>Delhi<option>Chennai<option>Pune</select>
+<select id="diet"><option>veg<option>jain<option>eggetarian<option>nonveg</select><input id="allergens" placeholder="Allergies: peanut, dairy"><input id="budget" type="number" value="500" aria-label="Budget"><br>
+<button value="signup">Sign up</button><button value="login">Log in</button></form></header>
+<main id="app" hidden><section><h2>What are you craving? 🤤</h2><div id="tiles"></div></section><section id="chips"></section><section><div id="grid"></div></section>
+<aside><details id="box" open><summary>🧞 Genie &amp; your cart</summary><div id="log"></div><div id="cart">Cart is empty</div><small id="status"></small>
+<button id="checkout">Checkout</button><button id="yes">Yes, order</button>
+<form id="f"><input id="t" placeholder="Something spicy under ₹300" autocomplete="off"><button type="button" id="mic">🎤</button><button>Send</button></form></details></aside></main>
+<script>
+const img=(c,n)=>`url(/food/${c}${n}.jpg)`;
+for(let n=0;n<48;n++){const i=document.createElement('i');i.style.backgroundImage=img(['dosa','idly','samosa','dessert'][n%4],((n>>2)%4)+1)+',linear-gradient(135deg,#7a2e0e,#c9701a)';wall.append(i)}
+['🍕','🥞','🍛','🍩','🥗','🍜','🍨','🥟'].forEach((x,i)=>{const e=document.createElement('span');e.textContent=x;e.style.cssText=`left:${i*13}%;animation-delay:${-i*2.3}s`;emo.append(e)});
+let token;const status=document.getElementById('status');
+const el=(tag,text='',parent)=>{const e=document.createElement(tag);e.textContent=text;parent?.append(e);return e};
+const api=async(path,body)=>{const r=await fetch(path,{method:body?'POST':'GET',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:body&&JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Error(j.error);return j};
+const show=c=>{cart.textContent=c.items.length?c.items.map(i=>i.quantity+' × '+i.name).join(', ')+' · ₹'+c.total:'Cart is empty'};
+function photo(name){const n=name.toLowerCase();
+  const c=/chicken.*biryani|biryani.*chicken/.test(n)?'biryani':/butter chicken/.test(n)?'butter-chicken':/chicken.*(pizza|burger)/.test(n)?(n.includes('pizza')?'pizza':'burger'):/dosa/.test(n)?'dosa':/idli/.test(n)?'idly':/samosa/.test(n)?'samosa':/jamun|halwa|kheer|brownie|cake|ice cream|rasmalai/.test(n)?'dessert':null;
+  const icon=[[/biryani|rice/,'🍛'],[/pizza/,'🍕'],[/burger/,'🍔'],[/noodle|pasta/,'🍜'],[/paneer|curry|dal/,'🍲'],[/roti|naan|paratha/,'🫓']].find(x=>x[0].test(n));
+  return{c,icon:c?'':icon?icon[1]:/idli|vada|uttapam/.test(n)?'🥘':/coffee|tea|lassi|juice|shake/.test(n)?'🥤':/soup/.test(n)?'🥣':/salad/.test(n)?'🥗':/momo|roll/.test(n)?'🌯':'😋'}}
+async function load(q=''){
+  const{results}=await api('/api/dishes?q='+encodeURIComponent(q));grid.replaceChildren();
+  if(!results.length)el('p','Nothing open matches right now. Try another choice.',grid);
+  for(const d of results){const a=el('article','',grid),p=photo(d.name),pic=el('div',p.icon,a);pic.className='pic';if(!p.c)pic.style.backgroundImage='linear-gradient(#ff5a1fcc,#c9701acc),'+img('samosa',3);
+    if(p.c)pic.style.backgroundImage=img(p.c,1+Number(d.dish_id.slice(1))%4)+',linear-gradient(135deg,#ff5a1f,#ffc145)';
+    const info=el('div','',a);el('strong',d.name,info);el('small',`${d.restaurant} · ★ ${d.rating} · ${d.eta_minutes} min`,info);el('small','🌶'.repeat(d.spice_level),info);
+    el('button','Add ₹'+d.price,info).onclick=async()=>{try{const now=await api('/api/cart');const had=now.items.find(i=>i.dish_id===d.dish_id);
+      show(await api('/api/cart',{dish_id:d.dish_id,quantity:(had?.quantity||0)+1}));box.open=true}catch(e){alert(e.message)}}}}
+setup.onsubmit=async e=>{e.preventDefault();try{
+  token=(await api('/api/'+e.submitter.value,{email:email.value,password:password.value,address:address.value,city:city.value,diet:diet.value,budget:budget.value,allergens:allergens.value.split(',').map(s=>s.trim()).filter(Boolean)})).token;
+  await enter();chips.scrollIntoView({behavior:'smooth'})}catch(e){alert(e.message)}};
+const ICON={PLACED:'🧾',ACCEPTED:'👍',PREPARING:'👨‍🍳',OUT_FOR_DELIVERY:'🛵',DELIVERED:'🎉',CANCELLED:'❌'};
+async function track(){const r=await fetch('/api/track',{headers:{authorization:'Bearer '+token}});const rd=r.body.pipeThrough(new TextDecoderStream()).getReader();
+  for(;;){const{value,done}=await rd.read();if(done)break;for(const m of value.matchAll(/data: (.*)/g)){const o=JSON.parse(m[1]);el('p',ICON[o.status]+' Order '+o.status.replaceAll('_',' ').toLowerCase(),log);log.scrollTop=log.scrollHeight}}}
+const list=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
+async function openProfile(){const p=await api('/api/profile');where.textContent=p.city;addr2.value=p.address||'';diet2.value=p.diet;al2.value=p.allergens.join(', ');budget2.value=p.budget;
+  const o=await api('/api/orders');hist.textContent=o.length?o.map(x=>ICON[x.status]+' ₹'+x.total+' '+x.status.toLowerCase()).join(' · '):'No orders yet';dlg.showModal()}
+me.onclick=openProfile;close.onclick=()=>dlg.close();
+save.onclick=async()=>{const r=await fetch('/api/profile',{method:'PUT',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({diet:diet2.value,budget:+budget2.value,allergens:list(al2.value),address:addr2.value||undefined})});
+  if(!r.ok)return alert('Check allergy spelling, budget and address');dlg.close();load()};
+share.onclick=async()=>{const{code}=await api('/api/group',{});prompt('Share this link (works on this computer until deployed):',location.origin+'/join.html?g='+code)};
+function logout(){try{localStorage.removeItem('token')}catch{}location.reload()}
+out.onclick=logout;
+setInterval(async()=>{if(token)try{show(await api('/api/cart'))}catch{}},5000);
+async function enter(){const r=await fetch('/api/profile',{headers:{authorization:'Bearer '+token}});if(!r.ok)return logout();
+  try{localStorage.setItem('token',token)}catch{}setup.hidden=true;app.hidden=false;me.hidden=false;if(innerWidth<700)box.open=false;track();show(await api('/api/cart'));await load()}
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;mic.hidden=!SR;
+mic.onclick=()=>{const r=new SR();r.lang='en-IN';r.onresult=e=>ask(e.results[0][0].transcript,true);r.start()};
+for(const[label,q]of[['✨ Top rated',''],['🍛 Biryani','biryani'],['🥞 Dosa','dosa'],['🧀 Paneer','paneer'],['🍕 Pizza','pizza'],['🍜 Noodles','noodle']])el('button',label,chips).onclick=()=>load(q);
+for(const[label,q,c]of[['🥞 Dosa','dosa','dosa'],['⚪ Idli','idli','idly'],['🥟 Samosa','samosa','samosa'],['🍨 Sweets','jamun','dessert']]){
+  const b=el('button',label,tiles);b.style.background='linear-gradient(transparent 40%,#000c),'+img(c,2)+' center/cover';b.onclick=()=>{load(q);chips.scrollIntoView({behavior:'smooth'})}}
+let busy=false;
+async function ask(text,voice){if(busy)return;busy=true;box.open=true;el('p','You: '+text,log);
+  try{const res=await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({text})});
+    if(!res.ok)return logout();let out,buf='';const reader=res.body.pipeThrough(new TextDecoderStream()).getReader();
+    for(;;){const{value,done}=await reader.read();if(done)break;buf+=value;const lines=buf.split('\n');buf=lines.pop();
+      for(const l of lines){const m=JSON.parse(l);
+        if(m.type==='text'){out??=el('p','',log);out.textContent+=m.text}
+        if(m.type==='tool'){el('small','→ '+m.name,log);out=null}
+        if(m.type==='cart')show(m);log.scrollTop=log.scrollHeight}}
+  }catch{el('p','Request failed. Try again.',log)}if(voice&&window.speechSynthesis)speechSynthesis.speak(new SpeechSynthesisUtterance(log.lastElementChild.textContent));busy=false}
+f.onsubmit=e=>{e.preventDefault();const v=t.value.trim();if(v&&!busy){t.value='';ask(v)}};
+checkout.onclick=()=>ask('Preview my order');yes.onclick=()=>ask('yes');
+try{token=localStorage.getItem('token')}catch{}if(token)enter();
+</script>
