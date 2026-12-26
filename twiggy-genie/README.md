@@ -1,6 +1,6 @@
 # 🧞 Twiggy Genie: order food from any AI assistant, over MCP
 
-**Live app:** ADD-RENDER-LINK · **MCP endpoint:** ADD-RENDER-LINK/mcp
+**Live app:** https://twiggy-genie-s0fx.onrender.com · **MCP endpoint:** https://twiggy-genie-s0fx.onrender.com/mcp
 (Free hosting sleeps when idle, so the first visit takes about a minute. Accounts and orders reset on restart.)
 
 ## Test logins (Hyderabad)
